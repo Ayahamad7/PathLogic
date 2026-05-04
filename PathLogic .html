@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PathLogic | المرجع التقني</title>
+    <style>
+        :root {
+            --bg-dark: #0f172a;
+            --card-bg: #1e293b;
+            --primary-blue: #38bdf8;
+            --accent-green: #10b981;
+            --text-main: #f8fafc;
+            --text-dim: #94a3b8;
+            --panel-grad: linear-gradient(145deg, #1e293b, #0f172a);
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0; padding: 20px;
+            display: flex; flex-direction: column; align-items: center;
+            overflow-x: hidden;
+        }
+
+        @keyframes slideInRight {
+            from { opacity: 0; transform: translateX(50px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .animate-card { animation: slideInRight 0.5s ease-out forwards; opacity: 0; }
+
+        button, .path-card { transition: transform 0.1s ease, background 0.3s ease; }
+        button:active, .path-card:active { transform: scale(0.95); }
+
+        header { text-align: center; margin-bottom: 30px; }
+        header h1 { font-size: 2.8rem; margin: 0; color: var(--primary-blue); }
+
+        #exploration-zone {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px; width: 100%; max-width: 1000px;
+        }
+
+        .path-card {
+            background: var(--card-bg); border: 1px solid #334155;
+            padding: 20px; border-radius: 15px; cursor: pointer;
+        }
+        .path-card:hover { border-color: var(--primary-blue); box-shadow: 0 0 15px rgba(56, 189, 248, 0.2); }
+
+        #side-panel {
+            position: fixed; top: 0; right: -100%;
+            width: 85%; max-width: 420px; height: 100%;
+            background: var(--panel-grad);
+            box-shadow: -15px 0 35px rgba(0,0,0,0.6);
+            z-index: 1000; padding: 40px 25px;
+            transition: 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+            border-left: 4px solid var(--primary-blue);
+            display: flex; flex-direction: column;
+        }
+
+        #side-panel.active { right: 0; }
+        .overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.75); display: none; z-index: 999; backdrop-filter: blur(4px); }
+
+        .back-btn { 
+            background: rgba(255, 255, 255, 0.05); 
+            color: #ffffff; border: 2px solid #ffffff; 
+            width: auto; padding: 8px 22px; 
+            border-radius: 10px; font-weight: bold; cursor: pointer;
+        }
+
+        .panel-title { color: var(--primary-blue); font-size: 1.8rem; margin: 25px 0 15px 0; border-bottom: 2px solid rgba(56, 189, 248, 0.2); padding-bottom: 10px; }
+        .panel-content { line-height: 1.9; color: #e2e8f0; font-size: 1.1rem; background: rgba(255, 255, 255, 0.03); padding: 25px; border-radius: 20px; box-shadow: inset 0 0 15px rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.05); }
+
+        #quiz-wrapper { background-color: var(--card-bg); padding: 25px; border-radius: 20px; text-align: center; width: 95%; max-width: 450px; display: none; }
+        button { background-color: var(--primary-blue); color: var(--bg-dark); border: none; padding: 18px; margin: 8px 0; width: 100%; border-radius: 10px; font-weight: bold; cursor: pointer; }
+
+        .step-card { background: var(--bg-dark); border: 1px solid #334155; padding: 15px; border-radius: 15px; margin-bottom: 20px; text-align: right; }
+        .playlist-img { width: 100%; border-radius: 10px; margin-bottom: 10px; border: 2px solid var(--primary-blue); }
+        .source-btn { background-color: #fbbf24; color: #0f172a; display: flex; align-items: center; justify-content: center; gap: 8px; }
+        .quiz-btn { background-color: #10b981; color: white; font-size: 0.85rem; margin-top: 5px; }
+        .no-match-card { background: #450a0a; border: 1px solid #ef4444; padding: 25px; border-radius: 20px; color: #fecaca; }
+        a { text-decoration: none; }
+    </style>
+</head>
+<body>
+
+    <audio id="popSound" src="https://assets.mixkit.co/active_storage/sfx/2571/2571-preview.mp3"></audio>
+    <div class="overlay" id="overlay" onclick="closePanel()"></div>
+
+    <header>
+        <h1>PathLogic</h1>
+        <p style="color: var(--text-dim);">هندسة مسارك البرمجي بذكاء</p>
+    </header>
+
+    <div id="home-screen" style="width: 100%; display: flex; flex-direction: column; align-items: center;">
+        <div id="exploration-zone">
+            <div class="path-card animate-card" style="animation-delay: 0.1s;" onclick="openPanel('web')"><h3>🌐 تطوير الويب (Full-Stack)</h3><small>إقرأ المزيد ←</small></div>
+            <div class="path-card animate-card" style="animation-delay: 0.2s;" onclick="openPanel('mobile')"><h3>📱 تطوير الموبايل</h3><small>إقرأ المزيد ←</small></div>
+            <div class="path-card animate-card" style="animation-delay: 0.3s;" onclick="openPanel('ai')"><h3>🤖 الذكاء الاصطناعي</h3><small>إقرأ المزيد ←</small></div>
+            <div class="path-card animate-card" style="animation-delay: 0.4s;" onclick="openPanel('cyber')"><h3>🛡️ الأمن السيبراني</h3><small>إقرأ المزيد ←</small></div>
+            <div class="path-card animate-card" style="animation-delay: 0.5s;" onclick="openPanel('cs')"><h3>💻 تأسيس الحاسوب</h3><small>إقرأ المزيد ←</small></div>
+            <div class="path-card animate-card" style="animation-delay: 0.6s;" onclick="openPanel('marketing')"><h3>📣 تسويق رقمي</h3><small>إقرأ المزيد ←</small></div>
+        </div>
+        <button class="animate-card" style="animation-delay: 0.7s; max-width: 300px; margin-top: 30px; background: var(--accent-green); color: white;" onclick="switchToQuiz()">تتبع اختيار مسارك 🚀</button>
+    </div>
+
+    <div id="side-panel">
+        <div class="panel-header">
+            <button class="back-btn" onclick="closePanel()">⬅️ رجوع</button>
+        </div>
+        <h2 id="panel-title" class="panel-title"></h2>
+        <div id="panel-content" class="panel-content"></div>
+    </div>
+
+    <main id="quiz-wrapper">
+        <div id="back-container"></div>
+        <h2 id="question-text">شو هدفك التقني اللي حابب تبدأ فيه؟</h2>
+        <div id="options-container"></div>
+    </main>
+
+    <script>
+        function playPop() {
+            const sound = document.getElementById('popSound');
+            sound.currentTime = 0;
+            sound.play().catch(e => {});
+        }
+
+        document.addEventListener('click', function(e) {
+            if (e.target.tagName === 'BUTTON' || e.target.closest('.path-card')) { playPop(); }
+        });
+
+        const details = {
+            web: { title: "🌐 تطوير الويب (Full-Stack)", desc: "تطوير الويب الشامل يجمع بين بناء الواجهات التي يراها المستخدم (Frontend) والأنظمة البرمجية وقواعد البيانات التي تعمل في الخلفية (Backend). كمطور Full-Stack، ستكون قادراً على بناء مشروع تقني كامل من الصفر." },
+            mobile: { title: "📱 تطوير الموبايل", desc: "تطبيقات الموبايل هي الأداة الأكثر تأثيراً في حياة البشر حالياً. ستتعلم كيف تحول فكرة بسيطة إلى تطبيق يحمله الملايين باستخدام تقنيات حديثة مثل Flutter." },
+            ai: { title: "🤖 الذكاء الاصطناعي", desc: "الذكاء الاصطناعي هو فن محاكاة العقل البشري. ستغوص في عالم البيانات وتتعلم كيف تدرب الخوارزميات لتتوقع المستقبل وتفهم اللغات." },
+            cyber: { title: "🛡️ الأمن السيبراني", desc: "حماية المعلومات هي المهمة الأكثر نبلاً. ستتعلم كيف تفكر بعقلية المخترق الأخلاقي لتكتشف الثغرات وتؤمن الشبكات ضد الهجمات الرقمية." },
+            cs: { title: "💻 تأسيس الحاسوب", desc: "هذا هو المسار الأهم لكل مبرمج حقيقي. ستتعلم كيف يعمل الحاسوب من الداخل، وكيف تحل المشكلات المعقدة باستخدام الخوارزميات وهياكل البيانات بشكل احترافي." },
+            marketing: { title: "📣 التسويق الرقمي", desc: "عالم الإبداع والإقناع! تعلم كيف تبني علامة تجارية وتوصل أفكارك أو منتجاتك للجمهور المستهدف باستخدام أقوى أدوات العصر الرقمي." }
+        };
+
+        function openPanel(path) {
+            document.getElementById('panel-title').innerText = details[path].title;
+            document.getElementById('panel-content').innerText = details[path].desc;
+            document.getElementById('side-panel').classList.add('active');
+            document.getElementById('overlay').style.display = 'block';
+        }
+
+        function closePanel() {
+            document.getElementById('side-panel').classList.remove('active');
+            document.getElementById('overlay').style.display = 'none';
+        }
+
+        // العودة للواجهة الرئيسية
+        function backToHome() {
+            document.getElementById('quiz-wrapper').style.display = 'none';
+            document.getElementById('home-screen').style.display = 'flex';
+        }
+
+        function switchToQuiz() {
+            document.getElementById('home-screen').style.display = 'none';
+            document.getElementById('quiz-wrapper').style.display = 'block';
+            renderMainOptions();
+        }
+
+        function renderMainOptions() {
+            // زر الرجوع في الواجهة الأولى للـ Quiz يرجع للهوم
+            document.getElementById('back-container').innerHTML = `<button class="back-btn" style="border-color: var(--text-dim); color: var(--text-dim);" onclick="backToHome()">⬅️ رجوع</button>`;
+            document.getElementById('question-text').innerText = "شو هدفك التقني اللي حابب تبدأ فيه؟";
+            document.getElementById('options-container').innerHTML = `
+                <button onclick="startQuiz('web')">تطوير الويب الشامل (Full-Stack)</button>
+                <button onclick="startQuiz('mobile')">تطوير تطبيقات الموبايل</button>
+                <button onclick="startQuiz('ai')">الذكاء الاصطناعي</button>
+                <button onclick="startQuiz('cyber')">الأمن السيبراني</button>
+                <button onclick="startQuiz('cs')">تأسيس علوم حاسوب</button>
+                <button onclick="startQuiz('marketing')">التسويق الرقمي</button>
+            `;
+        }
+
+        let currentStep = 0;
+        let selectedPath = "";
+        let score = 0;
+        let difficulty = ""; // pro or easy
+        let webSubPath = ""; // frontend or backend
+
+        function startQuiz(path) { 
+            selectedPath = path; 
+            currentStep = 0; 
+            score = 0; 
+            difficulty = "";
+            webSubPath = "";
+            
+            if (path === 'web') {
+                renderWebBranchQuestion();
+            } else {
+                renderLevelQuestion(); 
+            }
+        }
+
+        function renderWebBranchQuestion() {
+            const questionEl = document.getElementById('question-text');
+            const optionsEl = document.getElementById('options-container');
+            // هنا زر الرجوع يرجع لخيارات الـ Quiz الرئيسية
+            document.getElementById('back-container').innerHTML = `<button class="back-btn" style="border-color: var(--text-dim); color: var(--text-dim);" onclick="renderMainOptions()">⬅️ رجوع</button>`;
+            
+            questionEl.innerText ="بأي جزء حابب تبدأ في تطوير الويب؟";
+            optionsEl.innerHTML = `
+                <button onclick="webSubPath='frontend'; renderLevelQuestion()">الواجهات الأمامية (Frontend) 🎨</button>
+                <button onclick="webSubPath='backend'; renderLevelQuestion()">الأنظمة الخلفية (Backend) ⚙️</button>
+            `;
+        }
+
+        function renderLevelQuestion() {
+            const questionEl = document.getElementById('question-text');
+            const optionsEl = document.getElementById('options-container');
+            // زر الرجوع يرجع للخطوة السابقة حسب المسار
+            document.getElementById('back-container').innerHTML = `<button class="back-btn" style="border-color: var(--text-dim); color: var(--text-dim);" onclick="${selectedPath === 'web' ? 'renderWebBranchQuestion()' : 'renderMainOptions()'}">⬅️ رجوع</button>`;
+            
+            questionEl.innerText = "اختار نوع الطريق اللي حابب تمشي فيه:";
+            optionsEl.innerHTML = `
+                <button onclick="difficulty='pro'; renderQuiz()" style="background: #1e293b; color: var(--primary-blue); border: 1px solid var(--primary-blue);">المسار الأكاديمي (عميق وشامل) 🏛️</button>
+                <button onclick="difficulty='easy'; renderQuiz()" style="background: #1e293b; color: var(--accent-green); border: 1px solid var(--accent-green);">المسار السريع (سهل للمبتدئين) ⚡</button>
+            `;
+        }
+
+        function renderQuiz() {
+            const questionEl = document.getElementById('question-text');
+            const optionsEl = document.getElementById('options-container');
+            // إخفاء زر الرجوع أثناء الأسئلة لضمان دقة السكور، أو العودة لبداية المسار
+            document.getElementById('back-container').innerHTML = `<button class="back-btn" style="border-color: var(--text-dim); color: var(--text-dim);" onclick="renderLevelQuestion()">⬅️ إلغاء الاختبار</button>`;
+            
+            const questions = {
+                web: [{q:"بتحب/ي تشوف/ي نتيجة شغلك فوراً (ألوان وتصاميم)؟", val:1},{q:"عندك صبر لتعديل تفاصيل المنطق والبيانات؟", val:1},{q:"بتحب/ي بناء أنظمة متكاملة؟", val:1}],
+                mobile: [{q:"بتحب/ي تطبيقات الموبايل أكثر من المواقع؟", val:1},{q:"جاهز/ة لتعلم Dart وبناء تطبيقات Cross-platform؟", val:1},{q:"بتحب/ي بناء واجهات لمسية؟", val:1}],
+                ai: [{q:"بتحب/ي الرياضيات والمنطق العميق؟", val:1},{q:"جاهز/ة لتعلم بايثون والتعامل مع بيانات ضخمة؟", val:1},{q:"مهتم/ة بكيفية تفكير الآلات؟", val:1}],
+                cyber: [{q:"بتحب/ي التحدي وحل الألغاز الأمنية؟", val:1},{q:"جاهز/ة لتعلم الشبكات وأنظمة Linux؟", val:1},{q:"عندك فضول تعرف/ي كيف بيتم اختراق الأنظمة؟", val:1}],
+                cs: [{q:"بتحب/ي تدرسي نفس منهاج جامعة هارفارد (CS50)؟", val:1},{q:"عندك شغف تفهم/ي كيف بيشتغل الكمبيوتر من الداخل؟", val:1},{q:"مستعد/ة لبذل مجهود في الخوارزميات؟", val:1}],
+                marketing: [{q:"بتحب/ي الإقناع وعندك أفكار إبداعية؟", val:1},{q:"بتقض/ي وقت طويل على السوشيال ميديا وبتفهم/ي ترنداتها؟", val:1},{q:"حابب تتعلم كيف توصل منتجك لآلاف الناس؟", val:1}]
+            };
+
+            if (currentStep < 3) {
+                let qData = questions[selectedPath][currentStep];
+                questionEl.innerText = qData.q;
+                optionsEl.innerHTML = `
+                    <button onclick="score++; currentStep++; renderQuiz()">نعم، بالتأكيد</button>
+                    <button onclick="currentStep++; renderQuiz()">لا، مش كثير</button>
+                `;
+            } else { 
+                if (score >= 2) showResult(); 
+                else showNoMatch();
+            }
+        }
+
+        function showNoMatch() {
+            const optionsEl = document.getElementById('options-container');
+            const questionEl = document.getElementById('question-text');
+            questionEl.innerText = "تحتاج/ي لإعادة التفكير! 🤔";
+            optionsEl.innerHTML = `
+                <div class="no-match-card animate-card">
+                    <p>يبدو أن هذا المسار لا يتوافق مع اهتماماتك الحالية. ابحث/ي عن شغفك الحقيقي في المسارات الأخرى.</p>
+                </div>
+                <button onclick="renderMainOptions()" style="background: var(--primary-blue); color: var(--bg-dark); margin-top: 20px;">استكشف/ي مساراً آخر 🧭</button>
+            `;
+        }
+
+        function searchYoutube(query) {
+            window.open(`https://www.youtube.com/results?search_query=${encodeURIComponent(query)}`, '_blank');
+        }
+
+        function showResult() {
+            const optionsEl = document.getElementById('options-container');
+            const questionEl = document.getElementById('question-text');
+            optionsEl.innerHTML = "";
+
+            const roadmapsData = {
+                web_frontend_pro: [
+                    { title: "1. كورس HTML5", img: "https://img.youtube.com/vi/6QAELgirvjs/mqdefault.jpg", teacher: "أسامة الزيرو", link: "https://www.youtube.com/watch?v=6QAELgirvjs&list=PLDoPjvoNmBAw_t_XWUFbBX-v969i_XeI1", isWeb: true },
+                    { title: "2. كورس CSS3", img: "https://img.youtube.com/vi/X1ulCwyhCVM/mqdefault.jpg", teacher: "Code Zone", link: "https://www.youtube.com/watch?v=X1ulCwyhCVM&list=PLX1bW_GeBRhAbS7X4hIsNidmreNfNf6L2", isWeb: true },
+                    { title: "3. كورس JavaScript", img: "https://img.youtube.com/vi/W6NZfCO5SIk/mqdefault.jpg", teacher: "أسامة الزيرو", link: "https://www.youtube.com/watch?v=W6NZfCO5SIk&list=PLDoPjvoNmBAx3kiZ1AgWzzpFof6VJjtN9", isWeb: true }
+                ],
+                web_backend_pro: [
+                    { title: "1. أساسيات لغة PHP", teacher: "أسامة الزيرو" },
+                    { title: "2. قواعد البيانات MySQL", teacher: "د. محمد الدسوقي" },
+                    { title: "3. إطار عمل Laravel", teacher: "علاء محمد" }
+                ],
+                web_frontend_easy: [
+                    { title: "أساسيات تصميم الويب للمبتدئين", teacher: "نور حمصي" }
+                ],
+                web_backend_easy: [
+                    { title: "مدخل إلى برمجة السيرفرات", teacher: "أحمد أبو زيد" }
+                ],
+                mobile_pro: [
+                    { title: "1. أساسيات لغة Dart للمحترفين", teacher: "عبدالله منصور" },
+                    { title: "2. البرمجة الكائنية OOP في Dart", teacher: "عادل نسيم" },
+                    { title: "3. كورس Flutter UI المتقدم", teacher: "وائل ابو حمزة" }
+                ],
+                mobile_easy: [
+                    { title: "1. مدخل لتطبيقات الموبايل", teacher: "عبدالله منصور" },
+                    { title: "2. تطبيقك الأول بـ Flutter", teacher: "Unique Coderz" }
+                ],
+                ai_pro: [
+                    { title: "1. رياضيات ومنطق الذكاء الاصطناعي", teacher: "د. هشام عاصم" },
+                    { title: "2. كورس Machine Learning الشامل", teacher: "د. هشام عاصم" }
+                ],
+                ai_easy: [
+                    { title: "1. ما هو الذكاء الاصطناعي؟ (ببساطة)", teacher: "قناة كودزيلا" },
+                    { title: "2. استخدامات الذكاء الاصطناعي اليومية", teacher: "أحمد أبو زيد" }
+                ],
+                cyber_pro: [
+                    { title: "1. شبكات Network+ الأكاديمية", teacher: "Free4Arab" },
+                    { title: "2. الهكر الأخلاقي واختبار الاختراق", teacher: "إبراهيم حجازي" }
+                ],
+                cyber_easy: [
+                    { title: "1. مقدمة في الأمن الرقمي", teacher: "خالد النجار" },
+                    { title: "2. كيف تحمي جهازك من الاختراق", teacher: "عمر دايزر" }
+                ],
+                cs_pro: [
+                    { title: "1. كورس CS50 هارفارد بالعربي", teacher: "قناة كودزيلا" },
+                    { title: "2. هياكل البيانات Data Structures", teacher: "د. محمد الدسوقي" },
+                    { title: "3. الخوارزميات للمحترفين", teacher: "د. محمد الدسوقي" }
+                ],
+                cs_easy: [
+                    { title: "1. كيف يعمل الكمبيوتر؟ (مبسط)", teacher: "أحمد أبو زيد" },
+                    { title: "2. أساسيات البرمجة للجميع", teacher: "قناة الزيرو" }
+                ],
+                marketing_pro: [
+                    { title: "1. دبلومة التسويق الرقمي الشاملة", teacher: "مهارات من Google" },
+                    { title: "2. تحليل البيانات التسويقية", teacher: "سيو بالعربي" }
+                ],
+                marketing_easy: [
+                    { title: "1. كيف تبدأ في التسويق الرقمي", teacher: "نور حمصي" },
+                    { title: "2. أسرار النجاح في السوشيال ميديا", teacher: "ثابت حجازي" }
+                ]
+            };
+
+            const pathNames = { web: "تطوير الويب", mobile: "تطوير الموبايل", ai: "الذكاء الاصطناعي", cyber: "الأمن السيبراني", cs: "علوم الحاسوب", marketing: "التسويق الرقمي" };
+            let subTitle = selectedPath === 'web' ? ` (${webSubPath === 'frontend' ? 'Frontend' : 'Backend'})` : "";
+            const levelName = difficulty === 'pro' ? "(المسار الأكاديمي)" : "(المسار السريع)";
+            
+            questionEl.innerText = "مسارك في " + pathNames[selectedPath] + subTitle + " " + levelName;
+            
+            let fullKey = selectedPath === 'web' ? `${selectedPath}_${webSubPath}_${difficulty}` : `${selectedPath}_${difficulty}`;
+            const data = roadmapsData[fullKey] || [];
+
+            data.forEach((item, index) => {
+                if (item.isWeb) {
+                    optionsEl.innerHTML += `
+                        <div class="step-card animate-card" style="animation-delay: ${index * 0.2}s">
+                            <img src="${item.img}" class="playlist-img">
+                            <div style="color:var(--primary-blue); font-weight: bold; margin-bottom:5px;">${item.title}</div>
+                            <div style="color:var(--text-dim); font-size: 0.8rem; margin-bottom: 10px;">المدرس: ${item.teacher}</div>
+                            <a href="${item.link}" target="_blank"><button class="source-btn">انتقلي للمصدر 📺</button></a>
+                        </div>
+                    `;
+                } else {
+                    optionsEl.innerHTML += `
+                        <div class="step-card animate-card" style="animation-delay: ${index * 0.2}s">
+                            <div style="color:var(--primary-blue); font-weight: bold; margin-bottom:10px; font-size: 1.2rem;">${item.title}</div>
+                            <div style="color:var(--text-dim); font-size: 0.9rem; margin-bottom: 15px;">المصدر الموصى به: ${item.teacher}</div>
+                            <button class="source-btn" onclick="searchYoutube('${item.title} ${item.teacher}')">🔍 ابحث/ي في يوتيوب</button>
+                        </div>
+                    `;
+                }
+            });
+
+            optionsEl.innerHTML += `
+                <div style="display: flex; gap: 10px; margin-top: 20px;">
+                    <button onclick="renderMainOptions()" style="background:#475569; color:white;">الرجوع للمسارات 🧭</button>
+                    <button onclick="location.reload()" style="background:#334155; color:var(--text-dim); font-size: 0.8rem;">إعادة التشغيل 🔄</button>
+                </div>
+            `;
+        }
+    </script>
+</body>
+</html>
